@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Employee Directory (Legacy jQuery)</title>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 900px; margin: 40px auto; }
+    h1 { color: #2c3e50; }
+    .controls { margin: 20px 0; display: flex; gap: 12px; align-items: center; }
+    .controls input, .controls select { padding: 8px 12px; border: 1px solid #ccc; border-radius: 4px; }
+    table { width: 100%; border-collapse: collapse; }
+    th { background: #34495e; color: white; padding: 10px; text-align: left; cursor: pointer; }
+    th:hover { background: #2c3e50; }
+    td { padding: 10px; border-bottom: 1px solid #eee; }
+    tr:hover { background: #f5f5f5; }
+    .status-active { color: green; font-weight: bold; }
+    .status-inactive { color: #999; }
+    .sort-arrow { margin-left: 6px; font-size: 10px; }
+    .add-form { margin: 20px 0; padding: 16px; background: #f9f9f9; border-radius: 8px; display: none; }
+    .add-form input, .add-form select { margin: 4px 8px 4px 0; padding: 6px 10px; }
+    .btn { padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; color: white; }
+    .btn-primary { background: #3498db; }
+    .btn-danger { background: #e74c3c; }
+    .btn-success { background: #27ae60; }
+    .btn:hover { opacity: 0.85; }
+    .count { color: #666; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <h1>👥 Employee Directory</h1>
+  
+  <div class="controls">
+    <input type="text" id="searchInput" placeholder="Search employees...">
+    <select id="deptFilter">
+      <option value="">All Departments</option>
+    </select>
+    <select id="statusFilter">
+      <option value="">All Statuses</option>
+      <option value="active">Active</option>
+      <option value="inactive">Inactive</option>
+    </select>
+    <button class="btn btn-primary" id="toggleAddForm">+ Add Employee</button>
+    <span class="count" id="resultCount"></span>
+  </div>
+
+  <div class="add-form" id="addForm">
+    <input type="text" id="newName" placeholder="Full Name">
+    <input type="text" id="newRole" placeholder="Role">
+    <select id="newDept"></select>
+    <input type="number" id="newSalary" placeholder="Salary">
+    <button class="btn btn-success" id="addBtn">Add</button>
+    <button class="btn" style="background:#95a5a6" id="cancelBtn">Cancel</button>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th data-col="name">Name <span class="sort-arrow"></span></th>
+        <th data-col="role">Role <span class="sort-arrow"></span></th>
+        <th data-col="department">Department <span class="sort-arrow"></span></th>
+        <th data-col="salary">Salary <span class="sort-arrow"></span></th>
+        <th data-col="status">Status <span class="sort-arrow"></span></th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="employeeTable"></tbody>
+  </table>
+
+<script>
+// ===== LEGACY JQUERY CODE =====
+// Your task: Migrate this to a Vue 3 application
+
+var employees = [
+  { id: 1, name: "Alice Johnson", role: "Frontend Dev", department: "Engineering", salary: 95000, status: "active" },
+  { id: 2, name: "Bob Smith", role: "Designer", department: "Design", salary: 85000, status: "active" },
+  { id: 3, name: "Carol White", role: "PM", department: "Product", salary: 105000, status: "active" },
+  { id: 4, name: "Dan Brown", role: "Backend Dev", department: "Engineering", salary: 98000, status: "inactive" },
+  { id: 5, name: "Eve Davis", role: "QA Engineer", department: "Engineering", salary: 88000, status: "active" },
+  { id: 6, name: "Frank Miller", role: "UX Researcher", department: "Design", salary: 82000, status: "active" },
+  { id: 7, name: "Grace Lee", role: "Data Analyst", department: "Product", salary: 92000, status: "inactive" },
+  { id: 8, name: "Hank Wilson", role: "DevOps", department: "Engineering", salary: 102000, status: "active" }
+];
+
+var nextId = 9;
+var sortCol = null;
+var sortDir = "asc";
+
+function getDepartments() {
+  var depts = [];
+  $.each(employees, function(i, emp) {
+    if (depts.indexOf(emp.department) === -1) depts.push(emp.department);
+  });
+  return depts.sort();
+}
+
+function populateDeptDropdowns() {
+  var depts = getDepartments();
+  var options = '<option value="">All Departments</option>';
+  var newOptions = '';
+  $.each(depts, function(i, d) {
+    options += '<option value="' + d + '">' + d + '</option>';
+    newOptions += '<option value="' + d + '">' + d + '</option>';
+  });
+  $('#deptFilter').html(options);
+  $('#newDept').html(newOptions);
+}
+
+function getFilteredEmployees() {
+  var search = $('#searchInput').val().toLowerCase();
+  var dept = $('#deptFilter').val();
+  var status = $('#statusFilter').val();
+
+  var filtered = [];
+  $.each(employees, function(i, emp) {
+    var matchSearch = !search || 
+      emp.name.toLowerCase().indexOf(search) !== -1 || 
+      emp.role.toLowerCase().indexOf(search) !== -1;
+    var matchDept = !dept || emp.department === dept;
+    var matchStatus = !status || emp.status === status;
+    if (matchSearch && matchDept && matchStatus) filtered.push(emp);
+  });
+
+  if (sortCol) {
+    filtered.sort(function(a, b) {
+      var valA = a[sortCol];
+      var valB = b[sortCol];
+      if (typeof valA === 'string') { valA = valA.toLowerCase(); valB = valB.toLowerCase(); }
+      if (valA < valB) return sortDir === 'asc' ? -1 : 1;
+      if (valA > valB) return sortDir === 'asc' ? 1 : -1;
+      return 0;
+    });
+  }
+
+  return filtered;
+}
+
+function renderTable() {
+  var filtered = getFilteredEmployees();
+  var html = '';
+  $.each(filtered, function(i, emp) {
+    html += '<tr data-id="' + emp.id + '">';
+    html += '<td>' + emp.name + '</td>';
+    html += '<td>' + emp.role + '</td>';
+    html += '<td>' + emp.department + '</td>';
+    html += '<td>$' + emp.salary.toLocaleString() + '</td>';
+    html += '<td><span class="status-' + emp.status + '">' + emp.status.charAt(0).toUpperCase() + emp.status.slice(1) + '</span></td>';
+    html += '<td>';
+    html += '<button class="btn btn-primary toggle-btn" style="font-size:12px;padding:4px 8px;margin-right:4px">' + (emp.status === 'active' ? 'Deactivate' : 'Activate') + '</button>';
+    html += '<button class="btn btn-danger delete-btn" style="font-size:12px;padding:4px 8px">Delete</button>';
+    html += '</td>';
+    html += '</tr>';
+  });
+  $('#employeeTable').html(html);
+  $('#resultCount').text(filtered.length + ' of ' + employees.length + ' employees');
+
+  // Update sort arrows
+  $('th .sort-arrow').text('');
+  if (sortCol) {
+    $('th[data-col="' + sortCol + '"] .sort-arrow').text(sortDir === 'asc' ? '▲' : '▼');
+  }
+}
+
+// Event handlers
+$(document).ready(function() {
+  populateDeptDropdowns();
+  renderTable();
+
+  $('#searchInput').on('keyup', function() { renderTable(); });
+  $('#deptFilter, #statusFilter').on('change', function() { renderTable(); });
+
+  $('th[data-col]').on('click', function() {
+    var col = $(this).data('col');
+    if (sortCol === col) {
+      sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+    } else {
+      sortCol = col;
+      sortDir = 'asc';
+    }
+    renderTable();
+  });
+
+  $('#toggleAddForm').on('click', function() { $('#addForm').slideToggle(); });
+  $('#cancelBtn').on('click', function() { $('#addForm').slideUp(); });
+
+  $('#addBtn').on('click', function() {
+    var name = $('#newName').val().trim();
+    var role = $('#newRole').val().trim();
+    var dept = $('#newDept').val();
+    var salary = parseInt($('#newSalary').val());
+    if (!name || !role || !dept || isNaN(salary)) { alert('Please fill all fields'); return; }
+    employees.push({ id: nextId++, name: name, role: role, department: dept, salary: salary, status: 'active' });
+    $('#newName, #newRole, #newSalary').val('');
+    $('#addForm').slideUp();
+    populateDeptDropdowns();
+    renderTable();
+  });
+
+  $(document).on('click', '.delete-btn', function() {
+    var id = $(this).closest('tr').data('id');
+    if (confirm('Delete this employee?')) {
+      employees = $.grep(employees, function(emp) { return emp.id !== id; });
+      populateDeptDropdowns();
+      renderTable();
+    }
+  });
+
+  $(document).on('click', '.toggle-btn', function() {
+    var id = $(this).closest('tr').data('id');
+    $.each(employees, function(i, emp) {
+      if (emp.id === id) emp.status = emp.status === 'active' ? 'inactive' : 'active';
+    });
+    renderTable();
+  });
+});
+</script>
+</body>
+</html>

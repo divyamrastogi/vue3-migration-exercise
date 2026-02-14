@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Employee Directory (Vue 3 Migration)</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 900px; margin: 40px auto; }
+    h1 { color: #2c3e50; }
+    .controls { margin: 20px 0; display: flex; gap: 12px; align-items: center; }
+    .controls input, .controls select { padding: 8px 12px; border: 1px solid #ccc; border-radius: 4px; }
+    table { width: 100%; border-collapse: collapse; }
+    th { background: #34495e; color: white; padding: 10px; text-align: left; cursor: pointer; }
+    th:hover { background: #2c3e50; }
+    td { padding: 10px; border-bottom: 1px solid #eee; }
+    tr:hover { background: #f5f5f5; }
+    .status-active { color: green; font-weight: bold; }
+    .status-inactive { color: #999; }
+    .sort-arrow { margin-left: 6px; font-size: 10px; }
+    .add-form { margin: 20px 0; padding: 16px; background: #f9f9f9; border-radius: 8px; }
+    .add-form input, .add-form select { margin: 4px 8px 4px 0; padding: 6px 10px; }
+    .btn { padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; color: white; }
+    .btn-primary { background: #3498db; }
+    .btn-danger { background: #e74c3c; }
+    .btn-success { background: #27ae60; }
+    .btn:hover { opacity: 0.85; }
+    .count { color: #666; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <h1>👥 Employee Directory</h1>
+    
+    <!-- 
+      TODO 1: Controls Section
+      - Search input (v-model bound to search ref)
+      - Department filter dropdown (v-model, options from computed departments list)
+      - Status filter dropdown (v-model)
+      - "Add Employee" button that toggles the form visibility
+      - Result count display (use computed filtered list .length)
+    -->
+    <div class="controls">
+      <!-- YOUR CODE HERE -->
+    </div>
+
+    <!-- 
+      TODO 2: Add Employee Form
+      - Use v-show or v-if to toggle visibility
+      - Inputs bound with v-model to newEmployee reactive object
+      - "Add" button calls addEmployee method
+      - "Cancel" hides the form
+    -->
+
+    <!-- 
+      TODO 3: Table
+      - <th> with @click for sorting (pass column name)
+      - Show sort arrow based on current sortCol/sortDir
+      - <tr v-for> over filteredEmployees (computed)
+      - :key bound to employee.id
+      - Format salary with toLocaleString()
+      - Dynamic class for status (:class)
+      - Toggle and Delete buttons with @click
+    -->
+    <table>
+      <thead>
+        <tr>
+          <!-- YOUR CODE HERE -->
+        </tr>
+      </thead>
+      <tbody>
+        <!-- YOUR CODE HERE -->
+      </tbody>
+    </table>
+  </div>
+
+<script>
+const { createApp, ref, computed, reactive } = Vue;
+
+createApp({
+  setup() {
+    // ===== DATA =====
+    const employees = ref([
+      { id: 1, name: "Alice Johnson", role: "Frontend Dev", department: "Engineering", salary: 95000, status: "active" },
+      { id: 2, name: "Bob Smith", role: "Designer", department: "Design", salary: 85000, status: "active" },
+      { id: 3, name: "Carol White", role: "PM", department: "Product", salary: 105000, status: "active" },
+      { id: 4, name: "Dan Brown", role: "Backend Dev", department: "Engineering", salary: 98000, status: "inactive" },
+      { id: 5, name: "Eve Davis", role: "QA Engineer", department: "Engineering", salary: 88000, status: "active" },
+      { id: 6, name: "Frank Miller", role: "UX Researcher", department: "Design", salary: 82000, status: "active" },
+      { id: 7, name: "Grace Lee", role: "Data Analyst", department: "Product", salary: 92000, status: "inactive" },
+      { id: 8, name: "Hank Wilson", role: "DevOps", department: "Engineering", salary: 102000, status: "active" }
+    ]);
+    let nextId = 9;
+
+    // TODO: Create refs for search, deptFilter, statusFilter, sortCol, sortDir, showForm
+    // Hint: const search = ref('')
+
+    // TODO: Create reactive object for new employee form
+    // Hint: const newEmployee = reactive({ name: '', role: '', department: '', salary: '' })
+
+    // ===== COMPUTED =====
+
+    // TODO: Computed property for unique departments list
+    // Hint: computed(() => [...new Set(employees.value.map(e => e.department))].sort())
+
+    // TODO: Computed property for filtered + sorted employees
+    // This replaces the jQuery getFilteredEmployees() function
+    // Steps:
+    //   1. Filter by search text (name or role)
+    //   2. Filter by department
+    //   3. Filter by status
+    //   4. Sort if sortCol is set
+    // Hint: Use .filter() and .sort() — remember to use .value for refs!
+
+    // ===== METHODS =====
+
+    // TODO: toggleSort(col) — update sortCol and sortDir
+    // TODO: addEmployee() — push to employees array, reset form
+    // TODO: deleteEmployee(id) — filter out by id  
+    // TODO: toggleStatus(id) — flip active/inactive
+
+    // Return everything the template needs
+    return {
+      // TODO: return all refs, computed properties, and methods
+    };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>
